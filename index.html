@@ -40,7 +40,7 @@
     <h2 id="h-start">Play with your Claude account</h2>
     <p>Optionally log in with Claude so Caine's AI works (your limits still apply). If not, then it uses the system's Claude (global limits apply, doesn't work sometimes).</p>
     <button class="btn primary" id="local" type="button">Download to play on your computer with Claude</button>
-    <a class="btn primary" id="play" href="#">Play on Claude (no downloads)</a>
+    <button class="btn primary" id="play" type="button">Play on Claude (no downloads)</button>
     <button class="btn ghost" id="decline" type="button">Play with the system's Claude within this website</button>
   </section>
 
@@ -58,6 +58,19 @@
     <button class="btn ghost" id="backLocal" type="button">Back</button>
   </section>
 
+  <section class="card" id="cloneCard" aria-labelledby="h-clone" hidden>
+    <h2 id="h-clone">Play on Claude: make your own copy first</h2>
+    <p>Claude runs in your own copy of the game, so copy it once:</p>
+    <ol style="margin:0 0 12px 18px;padding:0;color:#d9d0bb;font-size:14px;line-height:1.5">
+      <li><strong>Press the button below.</strong> The game opens on claude.ai in a new tab (sign in if it asks).</li>
+      <li><strong>Click the game's name at the top of claude.ai, then click "Duplicate".</strong></li>
+      <li><strong>Open your copy</strong> (it is in your claude.ai Artifacts) and press <strong>"Allow Claude"</strong>, then click Allow.</li>
+    </ol>
+    <p class="small" style="text-align:left;margin:0 0 4px">Next time, just open your copy.</p>
+    <a class="btn primary" id="openGame" href="#" target="_blank" rel="noopener">Open the game on claude.ai</a>
+    <button class="btn" id="backClone" type="button">Back</button>
+  </section>
+
   <section class="card" id="confirm" aria-labelledby="h-confirm" hidden>
     <h2 id="h-confirm">Play without signing in?</h2>
     <p class="warn">Without your Claude account, the game uses the site's Claude instead, which runs on the site owner's API key. Its limits are shared by everyone playing this way, so it might not work.</p>
@@ -71,9 +84,11 @@
   // directly it goes to this page), so the game opens here; its full-screen button shows only the game.
   var ARTIFACT_URL = 'https://claude.ai/artifact/178K38NhuSHNQMaffdgEja';
   var start = document.getElementById('start'), confirmBox = document.getElementById('confirm'), localCard = document.getElementById('localCard');
-  document.getElementById('play').href = ARTIFACT_URL;
-  function show(el) { start.hidden = el !== start; confirmBox.hidden = el !== confirmBox; localCard.hidden = el !== localCard; var f = el.querySelector('a,button'); if (f) f.focus(); }
+  var cloneCard = document.getElementById('cloneCard'); document.getElementById('openGame').href = ARTIFACT_URL;
+  function show(el) { start.hidden = el !== start; confirmBox.hidden = el !== confirmBox; localCard.hidden = el !== localCard; cloneCard.hidden = el !== cloneCard; var f = el.querySelector('a,button'); if (f) f.focus(); }
   document.getElementById('decline').onclick = function () { show(confirmBox); };
+  document.getElementById('play').onclick = function () { show(cloneCard); };
+  document.getElementById('backClone').onclick = function () { show(start); };
   document.getElementById('local').onclick = function () { show(localCard); };
   document.getElementById('back').onclick = function () { show(start); };
   document.getElementById('backLocal').onclick = function () { show(start); };
