@@ -14,6 +14,25 @@ In the game, when Claude is not available (signed out, or Claude not allowed), i
 If they decline (on the start page or in the game), it first warns that the game will use the site's Claude, with limits shared by everyone, and then opens `game.html`.
 If the site's Claude does not work, `game.html` says so and offers signing in to Claude instead.
 
+## Shared library (everyone sees saved assets)
+
+Saved creations, characters, animations, actions, systems, scripts, songs and named worlds go to one shared library that every
+player sees: on this website, in the local version (its server forwards to this website), and in the claude.ai artifact (a copy is
+bundled each time it is published, and the artifact also shares saves among everyone who opens it). Each device keeps its own copy too,
+so the library works offline and saves are sent when the connection is back.
+
+One-time setup on Vercel (the library answers "not set up" until this is done):
+
+1. Project -> Storage -> Create Database -> **Upstash for Redis** (free tier) -> connect it to this project. Vercel adds
+   `KV_REST_API_URL` and `KV_REST_API_TOKEN` itself.
+2. Project -> Settings -> Environment Variables: `LIBRARY_KEY` = a long secret of your choice (the owner key).
+3. Optional: `LIBRARY_WRITES` = `everyone` to let every player add to the shared library. The default, `owner`, lets everyone *see*
+   the shared library but only adds saves made on a device where the owner key was entered (library panel -> Owner key).
+   Library items contain code that runs in every player's game, so only choose `everyone` if you trust every player.
+4. Redeploy. To use the same library from another Vercel project, connect the same Redis database to it.
+
+The local version uses `SIM_LIBRARY_URL` (default `https://the-amazing-simulation-play.vercel.app/api/library`).
+
 ## Set up
 
 1. The artifact must be shared as **Anyone with the link** (its link is `ARTIFACT_URL` in `index.html`).
