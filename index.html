@@ -69,7 +69,7 @@
 (function () {
   // the published Claude artifact (shared as "Anyone with the link"). Its /embed view only works inside claude.ai (opened
   // directly it goes to this page), so the game opens here; its full-screen button shows only the game.
-  var ARTIFACT_URL = 'https://claude.ai/artifact/4jySABZ5DbznhGAc2EZ9Ls';
+  var ARTIFACT_URL = 'https://claude.ai/artifact/3HeAz1r29tfDoiJRFH3DUC';
   var start = document.getElementById('start'), confirmBox = document.getElementById('confirm'), localCard = document.getElementById('localCard');
   document.getElementById('play').href = ARTIFACT_URL;
   function show(el) { start.hidden = el !== start; confirmBox.hidden = el !== confirmBox; localCard.hidden = el !== localCard; var f = el.querySelector('a,button'); if (f) f.focus(); }
