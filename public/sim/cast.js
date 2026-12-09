@@ -1769,7 +1769,7 @@ RPC.drawEye = function (pen, E, s, sp, skin, ink = '#120d18') {
   const ENGINE = 6;
   function signature(ch, spec) {
     let h = 2166136261 ^ ENGINE; const mix = (v) => { h ^= (Math.round((+v || 0) * 1e5) | 0); h = Math.imul(h, 16777619); };
-    for (const b of ch.bones) { for (let k = 0; k < 3; k++) { mix(b.pos[k]); mix(b.tail[k]); } }
+    for (const b of ch.bones) { for (let k = 0; k < 3; k++) { mix(b.pos[k]); mix(b.tail[k]); } } if (ch.face && ch.face.jaw && Number.isFinite(+ch.face.jaw.gape)) mix(+ch.face.jaw.gape); /* (only when a gape is set: the shipped cast keeps its signatures) */
     const C = compile(spec); const field = makeField(C, 0.03);
     let mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity]; for (const p of C.parts) for (let k = 0; k < 3; k++) { mn[k] = Math.min(mn[k], p.box[0][k]); mx[k] = Math.max(mx[k], p.box[1][k]); }
     let a = 12345; const rnd = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -3721,8 +3721,8 @@ function mergeMeshes(a, b) { const nA = a.P.length / 3; const cat = (x, y, T) =>
    while the rest of the jaw / beak swings rigidly. It stays a separate mesh: it never fuses with the snout or upper beak. */
 function softenHinge(ch, mesh, ids) { try { const jbs = new Set(); for (const b of ch.bones) if (b && ((ch.face && ch.face.jaw && b.name === ch.face.jaw.bone) || /(^|[_.])(jaw|mandible|lower_?jaw|beak_?lower|lowerbeak|lower_?beak)([_.]|$)/i.test(b.name))) jbs.add(ch.bi[b.name]); if (!jbs.size) return mesh;
   const n = mesh.P.length / 3; let jb = -1; { const cnt = new Map(); for (let v = 0; v < n; v++) { const i = mesh.SI[v * 4]; if (jbs.has(i)) cnt.set(i, (cnt.get(i) || 0) + 1); } let best = 0; for (const [i, k] of cnt) if (k > best) { best = k; jb = i; } } if (jb < 0) return mesh; const par = ch.bones[jb].parent; if (par === undefined || par < 0) return mesh;
-  const pv = ch.bones[jb].pos; let L = 0; for (let v = 0; v < n; v++) L = Math.max(L, Math.hypot(mesh.P[v * 3] - pv[0], mesh.P[v * 3 + 1] - pv[1], mesh.P[v * 3 + 2] - pv[2])); if (!(L > 1e-4)) return mesh; const r0 = L * 0.08, r1 = L * 0.3;
-  for (let v = 0; v < n; v++) { if (mesh.SI[v * 4] !== jb || mesh.SW[v * 4] < 0.99) continue; const d = Math.hypot(mesh.P[v * 3] - pv[0], mesh.P[v * 3 + 1] - pv[1], mesh.P[v * 3 + 2] - pv[2]); let t = Math.min(1, Math.max(0, (d - r0) / (r1 - r0))); t = t * t * (3 - 2 * t); if (t >= 0.999) continue;
+  const pv = ch.bones[jb].pos; let L = 0; for (let v = 0; v < n; v++) L = Math.max(L, Math.hypot(mesh.P[v * 3] - pv[0], mesh.P[v * 3 + 1] - pv[1], mesh.P[v * 3 + 2] - pv[2])); if (!(L > 1e-4)) return mesh; const r0 = L * 0.08, r1 = L * 0.3; /* THE GAPE (face.jaw.gape, set by the design for the real animal): only the front share of the jaw opens - a crocodile almost all of it, a horse or goat only its front third; behind the mouth corner the lower jaw stays with the head, blending over a short band, so a long face never opens like a crocodile's */ const gp = ch.face && ch.face.jaw && Number.isFinite(+ch.face.jaw.gape) ? Math.min(1, Math.max(0.05, +ch.face.jaw.gape)) : 1; const cz = (1 - gp) * L, cb = L * 0.15;
+  for (let v = 0; v < n; v++) { if (mesh.SI[v * 4] !== jb || mesh.SW[v * 4] < 0.99) continue; const d = Math.hypot(mesh.P[v * 3] - pv[0], mesh.P[v * 3 + 1] - pv[1], mesh.P[v * 3 + 2] - pv[2]); let t = Math.min(1, Math.max(0, (d - r0) / (r1 - r0))); t = t * t * (3 - 2 * t); if (gp < 1) { let t2 = Math.min(1, Math.max(0, (d - cz) / cb)); t2 = t2 * t2 * (3 - 2 * t2); t = Math.min(t, t2); } if (t >= 0.999) continue;
     mesh.SI[v * 4] = jb; mesh.SW[v * 4] = t; mesh.SI[v * 4 + 1] = par; mesh.SW[v * 4 + 1] = 1 - t; mesh.SI[v * 4 + 2] = 0; mesh.SW[v * 4 + 2] = 0; mesh.SI[v * 4 + 3] = 0; mesh.SW[v * 4 + 3] = 0; }
   return mesh; } catch (e) { return mesh; } }
 RPC.hingeSplit = hingeSplit;
